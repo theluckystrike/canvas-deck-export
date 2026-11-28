@@ -1,0 +1,15 @@
+{
+	"id": "canvas-deck-export",
+	"name": "Canvas Deck Export",
+	"version": "1.0.0",
+	"changes": [],
+	"tip": "Right-click any canvas file in the file explorer to export it as SVG, PNG, Markdown, a slide deck, or tiled print pages.",
+	"thanks": "Hi, I am Michael, a solo developer in Poland. Canvas Deck Export is one of over 100 small plugins that I make. Thank you for trying it with your canvas boards.",
+	"related": [
+		{
+			"id": "bases-descendant-filter",
+			"name": "Bases Descendant Filter",
+			"blurb": "Find the notes below a root note through parent links."
+		}
+	]
+}

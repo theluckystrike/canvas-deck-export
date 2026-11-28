@@ -1,0 +1,290 @@
+{
+ "slug": "canvas-deck-export",
+ "module": "canvas-deck-export/src/order",
+ "function": "buildMarkdownOutline",
+ "cases": [
+  {
+   "name": "empty-canvas-returns-placeholder",
+   "args": [
+    {
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "title": "Empty Board",
+     "orderMode": "position"
+    }
+   ],
+   "expected": "# Empty Board\n\n_This canvas has no nodes._\n"
+  },
+  {
+   "name": "position-orders-top-to-bottom-then-left-to-right",
+   "args": [
+    {
+     "nodes": [
+      {
+       "id": "n2",
+       "type": "text",
+       "x": 300,
+       "y": 10,
+       "width": 200,
+       "height": 100,
+       "text": "Second"
+      },
+      {
+       "id": "n3",
+       "type": "text",
+       "x": 0,
+       "y": 200,
+       "width": 200,
+       "height": 100,
+       "text": "Third"
+      },
+      {
+       "id": "n1",
+       "type": "text",
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 100,
+       "text": "First"
+      }
+     ],
+     "edges": []
+    },
+    {
+     "title": "Spatial",
+     "orderMode": "position"
+    }
+   ],
+   "expected": "# Spatial\n\nFirst\n\nSecond\n\nThird\n"
+  },
+  {
+   "name": "flow-follows-directed-edges-over-spatial-order",
+   "args": [
+    {
+     "nodes": [
+      {
+       "id": "a",
+       "type": "text",
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 100,
+       "text": "Finish"
+      },
+      {
+       "id": "b",
+       "type": "text",
+       "x": 0,
+       "y": 300,
+       "width": 200,
+       "height": 100,
+       "text": "Start"
+      }
+     ],
+     "edges": [
+      {
+       "id": "e1",
+       "fromNode": "b",
+       "toNode": "a",
+       "label": "leads to"
+      }
+     ]
+    },
+    {
+     "title": "Flow",
+     "orderMode": "flow"
+    }
+   ],
+   "expected": "# Flow\n\nStart\n\n- -> Finish (leads to)\n\nFinish\n"
+  },
+  {
+   "name": "flow-breaks-cycles-deterministically",
+   "args": [
+    {
+     "nodes": [
+      {
+       "id": "a",
+       "type": "text",
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 100,
+       "text": "Alpha"
+      },
+      {
+       "id": "b",
+       "type": "text",
+       "x": 300,
+       "y": 0,
+       "width": 200,
+       "height": 100,
+       "text": "Beta"
+      }
+     ],
+     "edges": [
+      {
+       "id": "e1",
+       "fromNode": "a",
+       "toNode": "b"
+      },
+      {
+       "id": "e2",
+       "fromNode": "b",
+       "toNode": "a"
+      }
+     ]
+    },
+    {
+     "title": "Cycle",
+     "orderMode": "flow"
+    }
+   ],
+   "expected": "# Cycle\n\nAlpha\n\n- -> Beta\n\nBeta\n\n- -> Alpha\n"
+  },
+  {
+   "name": "groups-become-h2-sections-with-unframed-trailing",
+   "args": [
+    {
+     "nodes": [
+      {
+       "id": "g1",
+       "type": "group",
+       "x": 0,
+       "y": 0,
+       "width": 400,
+       "height": 300,
+       "label": "Intro"
+      },
+      {
+       "id": "t1",
+       "type": "text",
+       "x": 20,
+       "y": 40,
+       "width": 200,
+       "height": 100,
+       "text": "Welcome"
+      },
+      {
+       "id": "t2",
+       "type": "text",
+       "x": 600,
+       "y": 40,
+       "width": 200,
+       "height": 100,
+       "text": "Loose note"
+      }
+     ],
+     "edges": []
+    },
+    {
+     "title": "Framed",
+     "orderMode": "position",
+     "includeUnframed": true
+    }
+   ],
+   "expected": "# Framed\n\n## Intro\n\nWelcome\n\n## Unframed notes\n\nLoose note\n"
+  },
+  {
+   "name": "file-and-link-nodes-render-wikilinks-and-markdown-links",
+   "args": [
+    {
+     "nodes": [
+      {
+       "id": "f1",
+       "type": "file",
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 100,
+       "file": "Notes/Plan.md",
+       "subpath": "#Goals"
+      },
+      {
+       "id": "l1",
+       "type": "link",
+       "x": 0,
+       "y": 200,
+       "width": 200,
+       "height": 100,
+       "url": "https://notemods.com"
+      }
+     ],
+     "edges": []
+    },
+    {
+     "title": "References",
+     "orderMode": "position"
+    }
+   ],
+   "expected": "# References\n\n- [[Notes/Plan.md#Goals]]\n\n- [https://notemods.com](https://notemods.com)\n"
+  },
+  {
+   "name": "resolved-file-expands-embedded-note-content",
+   "args": [
+    {
+     "nodes": [
+      {
+       "id": "f1",
+       "type": "file",
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 100,
+       "file": "Notes/Summary.md"
+      }
+     ],
+     "edges": []
+    },
+    {
+     "title": "Expanded",
+     "orderMode": "position",
+     "resolvedFiles": {
+      "Notes/Summary.md": "Key takeaway from note."
+     }
+    }
+   ],
+   "expected": "# Expanded\n\n- [[Notes/Summary.md]]\n\nKey takeaway from note.\n"
+  },
+  {
+   "name": "subpath-file-nodes-expand-independent-sections",
+   "args": [
+    {
+     "nodes": [
+      {
+       "id": "f1",
+       "type": "file",
+       "x": 0,
+       "y": 0,
+       "width": 200,
+       "height": 100,
+       "file": "Notes/Spec.md",
+       "subpath": "#Goals"
+      },
+      {
+       "id": "f2",
+       "type": "file",
+       "x": 0,
+       "y": 200,
+       "width": 200,
+       "height": 100,
+       "file": "Notes/Spec.md",
+       "subpath": "#Timeline"
+      }
+     ],
+     "edges": []
+    },
+    {
+     "title": "Subpaths",
+     "orderMode": "position",
+     "resolvedFiles": {
+      "Notes/Spec.md#Goals": "Ship v1 cleanly.",
+      "Notes/Spec.md#Timeline": "Launch next week."
+     }
+    }
+   ],
+   "expected": "# Subpaths\n\n- [[Notes/Spec.md#Goals]]\n\nShip v1 cleanly.\n\n- [[Notes/Spec.md#Timeline]]\n\nLaunch next week.\n"
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+.cde-modal-summary {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	margin-bottom: 12px;
+}
+
+.cde-pro-card {
+	background-color: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	margin: 12px 0;
+	padding: 12px 14px;
+}
+
+.cde-pro-card-title {
+	font-weight: 600;
+	margin: 0 0 6px;
+}
+
+.cde-pro-card-desc {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	margin: 0 0 10px;
+}
+
+.cde-pro-card-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.cde-modal-actions {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	margin-top: 16px;
+}
+
+.cde-badge-pro {
+	background-color: var(--interactive-accent);
+	border-radius: 4px;
+	color: var(--text-on-accent);
+	font-size: 11px;
+	font-weight: 600;
+	margin-left: 6px;
+	padding: 1px 6px;
+}
+
+.cde-hidden {
+	display: none;
+}
