@@ -1,6 +1,6 @@
 import { Notice, Plugin, TFile, normalizePath } from 'obsidian';
 import { createGitHubSponsors, showProNotice } from './license/github-obsidian';
-import { sponsorUrl, type SponsorsManager } from './license/index';
+import { monthlySponsorUrl, sponsorUrl, type SponsorsManager } from './license/index';
 import { setupHello } from './hello/index';
 import { computeBounds, fileNodeKey, parseCanvasJson, type CanvasData } from './canvas-types';
 import { renderSlideDeckHtml } from './deck-render';
@@ -135,6 +135,7 @@ export default class CanvasDeckExportPlugin extends Plugin {
 		this.disposed = true;
 		this.activeModal?.close();
 		this.activeModal = null;
+		this.activeExports.clear();
 	}
 
 	async updateSetting(key: string, value: unknown): Promise<void> {
@@ -166,6 +167,11 @@ export default class CanvasDeckExportPlugin extends Plugin {
 		window.open(url, '_blank', 'noopener');
 	}
 
+	openProMonthlyUpgrade(): void {
+		const url = monthlySponsorUrl({ ...SPONSORS, source: this.manifest.id });
+		window.open(url, '_blank', 'noopener');
+	}
+
 	openPluginSettings(): void {
 		const settingApi = (this.app as unknown as {
 			setting?: { open(): void; openTabById(id: string): void };
@@ -191,8 +197,8 @@ export default class CanvasDeckExportPlugin extends Plugin {
 		return this.exportCanvasFile(file, format);
 	}
 
-	async exportCanvasFile(file: TFile, format: ExportFormat): Promise<string | null> {
-		if (this.disposed) return null;
+	async exportCanvasFile(file: TFile | null | undefined, format: ExportFormat): Promise<string | null> {
+		if (this.disposed || !file || typeof file.path !== 'string') return null;
 		const key = `${file.path}::${format}`;
 		const prev = this.activeExports.get(key) ?? Promise.resolve(null);
 		const run = prev.catch(() => null).then(() => this.runCanvasExport(file, format));

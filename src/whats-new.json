@@ -1,8 +1,11 @@
 {
 	"id": "canvas-deck-export",
 	"name": "Canvas Deck Export",
-	"version": "1.0.0",
-	"changes": [],
+	"version": "1.1.0",
+	"changes": [
+		"Added ARIA labels, a polite live status region, and Ctrl/Cmd+Enter export shortcut to the export modal.",
+		"Added both $29 lifetime and $9/mo monthly (cancel anytime) Pro checkout options."
+	],
 	"tip": "Right-click any canvas file in the file explorer to export it as SVG, PNG, Markdown, a slide deck, or tiled print pages.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Canvas Deck Export is one of over 100 small plugins that I make. Thank you for trying it with your canvas boards.",
 	"related": [

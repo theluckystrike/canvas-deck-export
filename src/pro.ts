@@ -11,5 +11,5 @@ export const SPONSORS: SponsorsConfig = {
 
 export const PRO_UI = {
 	proSummary: 'Pro adds frame-to-slide HTML and print-ready PDF decks, vector multi-page print tiling, embedded Markdown note expansion and branded slide headers and footers.',
-	priceText: 'Sponsor $9 a month, or $29 once. When you have paid $29 in total, Pro stays on.',
+	priceText: 'Sponsor $29 once for lifetime Pro, or $9/mo (cancel anytime). When you have paid $29 in total, Pro stays on.',
 };

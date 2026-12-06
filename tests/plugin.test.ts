@@ -4,6 +4,9 @@ import type { TFile } from 'obsidian';
 import CanvasDeckExportPlugin from '../src/main';
 import { CanvasExportModal } from '../src/modal';
 import { CanvasDeckExportSettingTab, DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
+import { monthlySponsorUrl, PRO_MONTHLY_CHECKOUT_URL_V2, PRO_SPONSOR_CHECKOUT_URL_V2, sponsorUrl, TIER2_CUTOFF_MS } from '../src/license/github';
+import { PRO_VALUE_HEADLINE } from '../src/license/pro-value-card';
+import { SPONSORS } from '../src/pro';
 import manifest from '../manifest.json';
 import whatsNew from '../src/whats-new.json';
 
@@ -171,5 +174,45 @@ describe('CanvasDeckExportPlugin lifecycle and exports', () => {
 		tab.plugin = plugin;
 		const defs = tab.getSettingDefinitions();
 		expect(defs.length).toBeGreaterThan(5);
+	});
+
+	it('wires ARIA labels, live status, keyboard export shortcut, and dual Pro checkout buttons in modal', async () => {
+		const { app, plugin, canvasFile } = await setup();
+		const monthlySpy = vi.spyOn(plugin, 'openProMonthlyUpgrade').mockImplementation(() => undefined);
+		const exportSpy = vi.spyOn(plugin, 'exportCanvasFile').mockResolvedValue('Boards/Roadmap-diagram.svg');
+		const modal = new CanvasExportModal(app as never, plugin, [canvasFile], canvasFile);
+		modal.open();
+
+		const selects = modal.contentEl.querySelectorAll('select');
+		expect(selects[0]?.getAttribute('aria-label')).toBe('Canvas file to export');
+		expect(selects[1]?.getAttribute('aria-label')).toBe('Export format');
+
+		const status = modal.contentEl.querySelector('[role="status"]');
+		expect(status?.getAttribute('aria-live')).toBe('polite');
+		expect(status?.textContent).toContain('Ready to export');
+
+		const formatSelect = selects[1] as HTMLSelectElement;
+		formatSelect.value = 'deck';
+		formatSelect.dispatchEvent(new Event('change'));
+		expect(status?.textContent).toContain('Pro is required');
+
+		const monthlyBtn = modal.contentEl.querySelector('.cde-pro-monthly-btn') as HTMLButtonElement | null;
+		expect(monthlyBtn?.textContent).toContain('$9/mo');
+		monthlyBtn?.click();
+		expect(monthlySpy).toHaveBeenCalledTimes(1);
+
+		modal.contentEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
+		expect(exportSpy).toHaveBeenCalledWith(canvasFile, 'deck');
+	});
+
+	it('handles null file guard and exposes both $29 lifetime and $9/mo checkout URLs with 278+ copy', async () => {
+		const { plugin } = await setup();
+		expect(await plugin.exportCanvasFile(null, 'svg')).toBeNull();
+		expect(TIER2_CUTOFF_MS).toBeGreaterThan(0);
+		expect(PRO_SPONSOR_CHECKOUT_URL_V2).toContain('tier_id=690565&frequency=one-time');
+		expect(PRO_MONTHLY_CHECKOUT_URL_V2).toContain('tier_id=690564&frequency=recurring');
+		expect(sponsorUrl({ ...SPONSORS, source: 'canvas-deck-export' })).toContain('tier_id=690565&frequency=one-time');
+		expect(monthlySponsorUrl({ ...SPONSORS, source: 'canvas-deck-export' })).toContain('tier_id=690564&frequency=recurring');
+		expect(PRO_VALUE_HEADLINE).toContain('278+');
 	});
 });
