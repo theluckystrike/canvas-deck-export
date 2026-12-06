@@ -1,6 +1,6 @@
 {
   "name": "canvas-deck-export",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Export canvas boards to SVG, PNG, Markdown outlines, and Pro slide decks or tiled print PDFs.",
   "main": "main.js",

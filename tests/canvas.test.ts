@@ -206,4 +206,23 @@ describe('Pro slide deck rendering', () => {
 		expect(html).not.toContain('tags: [arch]');
 		expect(renderSafeMarkdownHtml('<img src=x onerror=alert(1)>')).not.toContain('<img');
 	});
+
+	it('renders ordered lists, tilde fences, BOM frontmatter, and safe HTTP links in slide Markdown', () => {
+		const md = [
+			'\uFEFF---  ',
+			'title: Hidden',
+			'---   ',
+			'1. First step with [Docs](https://example.com/guide)',
+			'2. Ignore [Bad](javascript:alert(1)) link',
+			'~~~ts',
+			'const x = 1;',
+			'~~~',
+		].join('\n');
+		const rendered = renderSafeMarkdownHtml(md);
+		expect(rendered).not.toContain('Hidden');
+		expect(rendered).toContain('<ol>');
+		expect(rendered).toContain('<a href="https://example.com/guide" rel="noopener noreferrer">Docs</a>');
+		expect(rendered).not.toContain('href="javascript:');
+		expect(rendered).toContain('<pre><code>const x = 1;</code></pre>');
+	});
 });

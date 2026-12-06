@@ -23,18 +23,23 @@ function renderInlineMarkdown(raw: string): string {
 		const idx = codeTokens.push(`<code>${code}</code>`) - 1;
 		return `@@CDECODE${idx}@@`;
 	});
-	const formatted = escaped
+	const withLinks = escaped.replace(
+		/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/gi,
+		(_match, label: string, url: string) => `<a href="${url}" rel="noopener noreferrer">${label}</a>`,
+	);
+	const formatted = withLinks
 		.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
 		.replace(/\*([^*]+)\*/g, '<em>$1</em>');
 	return formatted.replace(/@@CDECODE(\d+)@@/g, (_match, idx: string) => codeTokens[Number(idx)] ?? '');
 }
 
 function stripFrontmatter(markdown: string): string {
-	const normalized = markdown.replace(/\r\n/g, '\n');
-	if (!normalized.startsWith('---\n')) return normalized;
-	const end = normalized.indexOf('\n---\n', 4);
-	if (end >= 0) return normalized.slice(end + 5);
-	if (normalized.endsWith('\n---')) return '';
+	const cleaned = markdown.startsWith('\uFEFF') ? markdown.slice(1) : markdown;
+	const normalized = cleaned.replace(/\r\n/g, '\n');
+	const match = /^---[ \t]*\n[\s\S]*?\n---[ \t]*(?:\n|$)/.exec(normalized);
+	if (match) return normalized.slice(match[0].length);
+	const emptyMatch = /^---[ \t]*\n---[ \t]*(?:\n|$)/.exec(normalized);
+	if (emptyMatch) return normalized.slice(emptyMatch[0].length);
 	return normalized;
 }
 
@@ -42,59 +47,74 @@ function stripFrontmatter(markdown: string): string {
 export function renderSafeMarkdownHtml(markdown: string): string {
 	const lines = stripFrontmatter(markdown).split('\n');
 	const out: string[] = [];
-	let inList = false;
-	let inCode = false;
+	let listTag: 'ul' | 'ol' | null = null;
+	let codeFenceChar: '`' | '~' | null = null;
 	let codeLines: string[] = [];
 
 	const closeList = () => {
-		if (inList) {
-			out.push('</ul>');
-			inList = false;
+		if (listTag) {
+			out.push(`</${listTag}>`);
+			listTag = null;
 		}
 	};
 
 	for (const line of lines) {
-		if (line.trim().startsWith('```')) {
-			closeList();
-			if (inCode) {
+		const trimmed = line.trim();
+		const fenceMatch = /^(`{3,}|~{3,})/.exec(trimmed);
+		if (fenceMatch) {
+			const char = fenceMatch[1]![0] as '`' | '~';
+			if (!codeFenceChar) {
+				closeList();
+				codeFenceChar = char;
+				continue;
+			}
+			if (char === codeFenceChar) {
 				out.push(`<pre><code>${escapeXml(codeLines.join('\n'))}</code></pre>`);
 				codeLines = [];
-				inCode = false;
-			} else {
-				inCode = true;
+				codeFenceChar = null;
+				continue;
 			}
-			continue;
 		}
-		if (inCode) {
+		if (codeFenceChar) {
 			codeLines.push(line);
 			continue;
 		}
-		const trimmed = line.trim();
 		if (trimmed.length === 0) {
 			closeList();
 			continue;
 		}
-		const headingMatch = /^(#{1,4})\s+(.+)$/.exec(trimmed);
+		const headingMatch = /^(#{1,6})\s+(.+)$/.exec(trimmed);
 		if (headingMatch) {
 			closeList();
-			const level = Math.min(4, headingMatch[1]?.length ?? 2) + 1;
+			const level = Math.min(6, (headingMatch[1]?.length ?? 2) + 1);
 			out.push(`<h${level}>${renderInlineMarkdown(headingMatch[2] ?? '')}</h${level}>`);
 			continue;
 		}
-		const listMatch = /^[-*+]\s+(.+)$/.exec(trimmed);
-		if (listMatch) {
-			if (!inList) {
+		const ulMatch = /^[-*+]\s+(.+)$/.exec(trimmed);
+		if (ulMatch) {
+			if (listTag !== 'ul') {
+				closeList();
 				out.push('<ul>');
-				inList = true;
+				listTag = 'ul';
 			}
-			out.push(`<li>${renderInlineMarkdown(listMatch[1] ?? '')}</li>`);
+			out.push(`<li>${renderInlineMarkdown(ulMatch[1] ?? '')}</li>`);
+			continue;
+		}
+		const olMatch = /^\d+[.)]\s+(.+)$/.exec(trimmed);
+		if (olMatch) {
+			if (listTag !== 'ol') {
+				closeList();
+				out.push('<ol>');
+				listTag = 'ol';
+			}
+			out.push(`<li>${renderInlineMarkdown(olMatch[1] ?? '')}</li>`);
 			continue;
 		}
 		closeList();
 		out.push(`<p>${renderInlineMarkdown(trimmed)}</p>`);
 	}
 
-	if (inCode) {
+	if (codeFenceChar) {
 		out.push(`<pre><code>${escapeXml(codeLines.join('\n'))}</code></pre>`);
 	}
 	closeList();
